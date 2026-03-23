@@ -125,6 +125,14 @@ async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 # ---------- Main ----------
+async def post_init(application: Application):
+    """Initialize database after the application is set up."""
+    await init_db()
+    # Set the webhook (optional; run_webhook also sets it)
+    await application.bot.set_webhook(f"{WEBHOOK_URL}/webhook")
+    logger.info(f"Webhook set to {WEBHOOK_URL}/webhook")
+
+
 def main():
     application = Application.builder().token(BOT_TOKEN).build()
 
@@ -135,13 +143,7 @@ def main():
     application.add_handler(ChatMemberHandler(chat_member_handler, ChatMemberHandler.CHAT_MEMBER))
     application.add_error_handler(error_handler)
 
-    # Initialize database and set webhook after the app is ready
-    async def post_init():
-        await init_db()
-        # Set the webhook (optional, because run_webhook also sets it)
-        await application.bot.set_webhook(f"{WEBHOOK_URL}/webhook")
-        logger.info(f"Webhook set to {WEBHOOK_URL}/webhook")
-
+    # Set post-init callback
     application.post_init = post_init
 
     # Run the webhook server
